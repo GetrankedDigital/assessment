@@ -50,26 +50,30 @@ function openai() {
 }
 
 async function oblastOpenAI(S: Stanje, n: number): Promise<OblastZak> {
-  const r = await openai().chat.completions.create({
+  // Responses API: novi modeli podržavaju alate (strukturisan izlaz) samo ovdje, uz razmišljanje.
+  const r = await openai().responses.create({
     model: MODEL,
-    // uključuje i tokene razmišljanja kod modela koji razmišljaju
-    max_completion_tokens: 32000,
+    // uključuje i tokene razmišljanja
+    max_output_tokens: 32000,
     tools: [
       {
         type: "function",
-        function: { name: ALAT_OBLAST.name, description: ALAT_OBLAST.description, parameters: ALAT_OBLAST.input_schema },
+        name: ALAT_OBLAST.name,
+        description: ALAT_OBLAST.description,
+        parameters: ALAT_OBLAST.input_schema as Record<string, unknown>,
+        strict: false,
       },
     ],
-    tool_choice: { type: "function", function: { name: ALAT_OBLAST.name } },
-    messages: [{ role: "user", content: upitOblast(S, n) }],
+    tool_choice: { type: "function", name: ALAT_OBLAST.name },
+    input: [{ role: "user", content: upitOblast(S, n) }],
   });
-  const izbor = r.choices[0];
-  if (izbor?.finish_reason === "length") throw new GreskaAI("Odgovor je prekinut (predug) – pokušajte ponovo.");
-  const poziv = izbor?.message.tool_calls?.find((t) => t.type === "function");
-  if (!poziv || poziv.type !== "function") throw new GreskaAI("Model nije vratio strukturisan odgovor.");
+  if (r.status === "incomplete" && r.incomplete_details?.reason === "max_output_tokens")
+    throw new GreskaAI("Odgovor je prekinut (predug) – pokušajte ponovo.");
+  const poziv = r.output.find((o) => o.type === "function_call");
+  if (!poziv || poziv.type !== "function_call") throw new GreskaAI("Model nije vratio strukturisan odgovor.");
   let ulaz: unknown;
   try {
-    ulaz = JSON.parse(poziv.function.arguments);
+    ulaz = JSON.parse(poziv.arguments);
   } catch {
     throw new GreskaAI("Model je vratio neispravan JSON – pokušajte ponovo.");
   }
@@ -77,12 +81,12 @@ async function oblastOpenAI(S: Stanje, n: number): Promise<OblastZak> {
 }
 
 async function opstiOpenAI(S: Stanje, z: Zakljucak): Promise<string> {
-  const r = await openai().chat.completions.create({
+  const r = await openai().responses.create({
     model: MODEL,
-    max_completion_tokens: 8000,
-    messages: [{ role: "user", content: upitOpsti(S, z) }],
+    max_output_tokens: 8000,
+    input: [{ role: "user", content: upitOpsti(S, z) }],
   });
-  return (r.choices[0]?.message.content || "").trim();
+  return (r.output_text || "").trim();
 }
 
 // ---------- Anthropic (rezervna opcija) ----------
