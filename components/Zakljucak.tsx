@@ -69,7 +69,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
         if (!QIDX[q].prop && !odgovoreno(S, q)) bez++;
       });
       if (bez > 0) {
-        const ok = await upitaj("Upitnik nije potpun", <p>Bez odgovora je {bez} pitanja. Claude će ih navesti kao nedostatak podataka. Generisati zaključak sada?</p>, [{ t: "Odustani", v: 0 }, { t: "Generiši", v: 1, cls: "pri" }]);
+        const ok = await upitaj("Upitnik nije potpun", <p>Bez odgovora je {bez} pitanja. AI model će ih navesti kao nedostatak podataka. Generisati zaključak sada?</p>, [{ t: "Odustani", v: 0 }, { t: "Generiši", v: 1, cls: "pri" }]);
         if (!ok) return;
       }
       if (o2.ocj === null) {
@@ -105,7 +105,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
           } catch (e) {
             const m = e instanceof Error ? e.message : String(e);
             postavi(n, { status: "greška", err: sig.aborted ? "prekinuto" : m });
-            if (/ključ|ANTHROPIC|limit/i.test(m)) kriticno = m;
+            if (/ključ|ANTHROPIC|OPENAI|limit|kredit/i.test(m)) kriticno = m;
           }
         }
       };
@@ -143,7 +143,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
     <section className="sec">
       <div className="sh">
         <h2>11. ZAKLJUČAK STANJA BEZBJEDNOSTI – OBJEDINJENA ANALIZA</h2>
-        <span>Claude · kriterijumi K-1 do K-10</span>
+        <span>AI · kriterijumi K-1 do K-10</span>
       </div>
       <div className="gen">
         <div className="row">
@@ -177,7 +177,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
           })}
           {opstiSt && <span className={"chip " + (opstiSt === "gotovo" ? "ok" : opstiSt === "radi" ? "run" : /greška/.test(opstiSt) ? "err" : "")}>11.5: {opstiSt}</span>}
         </div>
-        {radi && <p className="hint">Claude piše zaključak – svaka oblast traje oko pola minute do dva minuta. Ne zatvarajte stranicu.</p>}
+        {radi && <p className="hint">AI model piše zaključak – svaka oblast traje oko pola minute do dva minuta. Ne zatvarajte stranicu.</p>}
         {poruka && <p className="hint">{poruka}</p>}
       </div>
       <div className="repw">
@@ -269,7 +269,7 @@ function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
       <div className="rep">
         {zag}
         <div className="empty" style={{ padding: "40px 10px" }}>
-          <b>Zaključak još nije generisan</b>Kad je upitnik popunjen, kliknite „Generiši zaključak“. Claude piše opis stanja za svaku od 53 cjeline, ocjene uz korekcije po K-4, mjere sa prioritetima po K-9 i opšti zaključak; obračun indeksa i ocjena oblasti radi aplikacija po K-2, K-3, K-5, K-6 i K-8.
+          <b>Zaključak još nije generisan</b>Kad je upitnik popunjen, kliknite „Generiši zaključak“. AI model piše opis stanja za svaku od 53 cjeline, ocjene uz korekcije po K-4, mjere sa prioritetima po K-9 i opšti zaključak; obračun indeksa i ocjena oblasti radi aplikacija po K-2, K-3, K-5, K-6 i K-8.
         </div>
       </div>
     );
@@ -290,7 +290,7 @@ function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
       if (!(S.d[id] || "").trim()) daNo++;
     }
   });
-  const m111Auto = `Analiza je izrađena na osnovu obilaska objekta${o.o4 ? " " + o.o4 : ""}, intervjua i razgovora sa odgovornim licima${sag ? " (" + sag + ")" : ""}. Odgovoreno je ${389 - none} od 389 pitanja sa ocjenom Da/Djelimično/Ne/N/P i ${dataAns} od 27 pitanja sa podacima u oblasti 2. Za svaku od 53 cjeline izračunat je indeks usklađenosti, napisan opis utvrđenog stanja i data veličina opasnosti po skali 1–5; gdje je stručna ocjena odstupila od indeksa, razlog je naveden u opisu. Ocjena oblasti je prosjek ocjena cjelina zaokružen na cijeli broj; ako je bilo koja cjelina ocijenjena sa 4 ili 5, oblast ne može biti ocijenjena niže od 4. Oblast 2 ocjenjuje se po pravilima P1–P5. ${o.o9 ? "Prethodna procjena: " + o.o9 + ". " : "Procjena se radi po prvi put, pa nema poređenja sa prethodnom procjenom. "}Od ${daN} odgovora „Da“ za ${daNo} nije upisan dokaz ili napomena. Opise cjelina, korekcije ocjena i mjere predložio je Claude po kriterijumima ispod; procjenitelj ih je pregledao.`;
+  const m111Auto = `Analiza je izrađena na osnovu obilaska objekta${o.o4 ? " " + o.o4 : ""}, intervjua i razgovora sa odgovornim licima${sag ? " (" + sag + ")" : ""}. Odgovoreno je ${389 - none} od 389 pitanja sa ocjenom Da/Djelimično/Ne/N/P i ${dataAns} od 27 pitanja sa podacima u oblasti 2. Za svaku od 53 cjeline izračunat je indeks usklađenosti, napisan opis utvrđenog stanja i data veličina opasnosti po skali 1–5; gdje je stručna ocjena odstupila od indeksa, razlog je naveden u opisu. Ocjena oblasti je prosjek ocjena cjelina zaokružen na cijeli broj; ako je bilo koja cjelina ocijenjena sa 4 ili 5, oblast ne može biti ocijenjena niže od 4. Oblast 2 ocjenjuje se po pravilima P1–P5. ${o.o9 ? "Prethodna procjena: " + o.o9 + ". " : "Procjena se radi po prvi put, pa nema poređenja sa prethodnom procjenom. "}Od ${daN} odgovora „Da“ za ${daNo} nije upisan dokaz ili napomena. Opise cjelina, korekcije ocjena i mjere predložio je AI model po kriterijumima ispod; procjenitelj ih je pregledao.`;
   const og = Array.from({ length: 10 }, (_, i) => ocjenaOblasti(S, i + 1, zak));
   const ai = Array.from({ length: 10 }, (_, i) => (i === 1 ? null : obStats(S, i + 1).ind));
   const dora = stats(S, 8, 25, 32).ind;
@@ -578,7 +578,7 @@ function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         </tbody>
       </table>
       <div className="ft">
-        Zaključak je izrađen iz odgovora upisanih u upitnik v11 (stanje od {fmtDatum(zak.generatedAt || "")}). Opise i mjere predložio je Claude ({zak.model || "model"}) po kriterijumima K-1 do K-10; obračun indeksa i ocjena oblasti izvršila je aplikacija.
+        Zaključak je izrađen iz odgovora upisanih u upitnik v11 (stanje od {fmtDatum(zak.generatedAt || "")}). Opise i mjere predložio je AI model ({zak.model || "model"}) po kriterijumima K-1 do K-10; obračun indeksa i ocjena oblasti izvršila je aplikacija.
       </div>
     </div>
   );

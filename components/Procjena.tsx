@@ -132,7 +132,7 @@ export default function Procjena({ id, pocetno, updatedAt, zakPocetni, mojId, im
     ["gen", "Opšti podaci i uputstvo", ""],
     ...DATA.map((ch, i) => ["c" + ch.no, ch.no + ". " + cap(ch.title), napredak[i][0] + "/" + napredak[i][1]] as [string, string, string]),
     ["an", "12. Pregled analize", pct + " %"],
-    ["zak", "11. Zaključak (Claude)", statusZak(zak) || "–"],
+    ["zak", "11. Zaključak (AI)", statusZak(zak) || "–"],
   ];
 
   let sadrzaj: React.ReactNode;

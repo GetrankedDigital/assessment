@@ -146,7 +146,7 @@ export default function Lista({ pocetna, mojId, admin }: { pocetna: Red[]; mojId
         )}
       </div>
       <p className="small" style={{ margin: "10px 2px" }}>
-        Odgovori se čuvaju automatski. Zaključak generiše Claude po kriterijumima K-1 do K-10 izvedenim iz Zaključka V12 – Poslovnica Tivat; procjenitelj ga pregleda i po potrebi uređuje.
+        Odgovori se čuvaju automatski. Zaključak generiše AI model (ChatGPT) po kriterijumima K-1 do K-10 izvedenim iz Zaključka V12 – Poslovnica Tivat; procjenitelj ga pregleda i po potrebi uređuje.
       </p>
       {brisi && (
         <Dijalog naslov="Obrisati procjenu?" dugmad={[{ t: "Odustani", v: 0 }, { t: "Obriši", v: 1, cls: "danger" }]} onClose={potvrdiBrisanje}>
