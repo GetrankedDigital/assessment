@@ -272,7 +272,7 @@ function Blok({ s, idx, kor }: { s: number | null; idx: number | null; kor: bool
 }
 const Gp = ({ s }: { s: number | null }) => <span className="gp" style={{ background: s ? SCOL[s] : "#cbd2db" }}>{s ? `${s} – ${WORD[s]}` : "–"}</span>;
 
-function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
+export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
   const o = S.opsti;
   const o2 = oblast2(S);
   const org = o.o1 || "", obj = o.o2 || "";

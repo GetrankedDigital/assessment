@@ -144,14 +144,35 @@ export default function Procjena({ id, pocetno, updatedAt, zakPocetni, mojId, im
     sadrzaj = <PoglavljeView key={n} ch={DATA[n - 1]} S={S} set={set} dalje={() => idiNa(n < 10 ? "c" + (n + 1) : "an")} />;
   }
 
-  function izvezi() {
-    const nm = ((S.opsti.o1 || "") + "_" + (S.opsti.o2 || "")).replace(/[^A-Za-z0-9ČčĆćŠšŽžĐđ]+/g, "_").replace(/^_+|_+$/g, "");
-    const blob = new Blob([JSON.stringify({ ...S, saved: new Date().toISOString() }, null, 1)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `Procjena_rizika_v11_${nm || "procjena"}.json`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const [pdfRadi, setPdfRadi] = useState(false);
+  const imaZak = !!zak && Object.values(zak.oblasti || {}).some((a) => a.status === "ok");
+  async function sacuvajPdf() {
+    if (!imaZak) {
+      setStatus("PDF se pravi od zaključka – prvo generišite zaključak (11. Zaključak).");
+      return;
+    }
+    setPdfRadi(true);
+    setStatus("Pravim PDF…");
+    try {
+      await sacuvajOdmah();
+      const r = await fetch(`/api/procjene/${id}/pdf`, { cache: "no-store" });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j.greska || "greška " + r.status);
+      }
+      const blob = await r.blob();
+      const cd = r.headers.get("Content-Disposition") || "";
+      const m = /filename\*=UTF-8''([^;]+)/.exec(cd);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = m ? decodeURIComponent(m[1]) : "Zakljucak.pdf";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      setStatus("PDF je preuzet.");
+    } catch (e) {
+      setStatus("PDF nije napravljen: " + (e instanceof Error ? e.message : String(e)));
+    }
+    setPdfRadi(false);
   }
 
   return (
@@ -161,8 +182,8 @@ export default function Procjena({ id, pocetno, updatedAt, zakPocetni, mojId, im
         <a className="btn ghost" href="/procjene" onClick={async (e) => { e.preventDefault(); await sacuvajOdmah(); window.location.href = "/procjene"; }}>
           ← Sve procjene
         </a>
-        <button className="btn" onClick={izvezi}>
-          Sačuvaj .json
+        <button className="btn" onClick={sacuvajPdf} disabled={pdfRadi} title={imaZak ? "Preuzmi zaključak kao PDF" : "Prvo generišite zaključak"}>
+          {pdfRadi ? "Pravim PDF…" : "Sačuvaj PDF"}
         </button>
       </Zaglavlje>
       <div className="wrap">
