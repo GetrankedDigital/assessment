@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { CRIT, DATA, KDEF, PRIH, QIDX, SCOL, TICKS, UDEF, WORD, cap } from "@/lib/konstante";
 import { chOf, cjStats, hashStanja, isRev, obStats, oblast2, odgovoreno, qnum, stats, type Stanje } from "@/lib/obracun";
@@ -28,6 +28,15 @@ async function api(id: string, body: object, signal?: AbortSignal) {
 
 export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Props) {
   const [edit, setEdit] = useState(false);
+  // Napredak generisanja: koraci (početak + oblasti + 11.5), vrijeme početka, oblasti koje se upravo pišu
+  const [nap, setNap] = useState<{ gotovo: number; ukupno: number; start: number; trenutno: number[]; opsti: boolean } | null>(null);
+  const [sad, setSad] = useState(0);
+  useEffect(() => {
+    if (!nap) return;
+    setSad(Date.now());
+    const t = setInterval(() => setSad(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [nap?.start]);
   const [radi, setRadi] = useState(false);
   const [opstiSt, setOpstiSt] = useState("");
   const [poruka, setPoruka] = useState("");
@@ -82,6 +91,12 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
       return;
     }
     setRadi(true);
+    {
+      const nOblasti = sta === "sve" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => !(n === 2 && o2.ocj === null)).length : typeof sta === "number" ? 1 : 0;
+      const ukupno = (sta === "sve" ? 1 : 0) + nOblasti + (sta === "sve" || sta === "opsti" ? 1 : 0);
+      setNap({ gotovo: 0, ukupno, start: Date.now(), trenutno: [], opsti: false });
+    }
+    const korak = () => setNap((x) => (x ? { ...x, gotovo: x.gotovo + 1 } : x));
     ctl.current = new AbortController();
     const sig = ctl.current.signal;
     try {
@@ -89,6 +104,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
         const r = await api(id, { korak: "pocetak" }, sig);
         setZak(() => r.zakljucak);
         setOpstiSt("čeka");
+        korak();
       }
       const todo = sta === "sve" ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter((n) => !(n === 2 && o2.ocj === null)) : typeof sta === "number" ? [sta] : [];
       const postavi = (n: number, a: OblastZak) => setZak((z) => (z ? { ...z, oblasti: { ...z.oblasti, [n]: a } } : z));
@@ -99,6 +115,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
         while (i < todo.length && !sig.aborted && !kriticno) {
           const n = todo[i++];
           postavi(n, { ...(zak?.oblasti?.[n] || {}), status: "radi" });
+          setNap((x) => (x ? { ...x, trenutno: [...x.trenutno, n] } : x));
           try {
             const r = await api(id, { korak: "oblast", oblast: n }, sig);
             postavi(n, r.oblast);
@@ -107,12 +124,14 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
             postavi(n, { status: "greška", err: sig.aborted ? "prekinuto" : m });
             if (/ključ|ANTHROPIC|OPENAI|limit|kredit/i.test(m)) kriticno = m;
           }
+          setNap((x) => (x ? { ...x, gotovo: x.gotovo + 1, trenutno: x.trenutno.filter((k) => k !== n) } : x));
         }
       };
       await Promise.all([radnik(), radnik()]);
       if (kriticno) setPoruka(kriticno);
       if (!sig.aborted && !kriticno && (sta === "sve" || sta === "opsti")) {
         setOpstiSt("radi");
+        setNap((x) => (x ? { ...x, opsti: true } : x));
         try {
           const r = await api(id, { korak: "opsti" }, sig);
           setZak((z) => (z ? { ...z, opsti: r.opsti } : z));
@@ -125,6 +144,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
       setPoruka(sig.aborted ? "Generisanje je zaustavljeno." : "Generisanje nije uspjelo: " + (e instanceof Error ? e.message : String(e)));
     }
     setRadi(false);
+    setNap(null);
     ctl.current = null;
   }
 
@@ -177,7 +197,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
           })}
           {opstiSt && <span className={"chip " + (opstiSt === "gotovo" ? "ok" : opstiSt === "radi" ? "run" : /greška/.test(opstiSt) ? "err" : "")}>11.5: {opstiSt}</span>}
         </div>
-        {radi && <p className="hint">AI model piše zaključak – svaka oblast traje oko pola minute do dva minuta. Ne zatvarajte stranicu.</p>}
+        {radi && nap && <Napredak nap={nap} sad={sad} />}
         {poruka && <p className="hint">{poruka}</p>}
       </div>
       <div className="repw">
@@ -631,5 +651,47 @@ function Oblast2Tabele({ S }: { S: Stanje }) {
         </tbody>
       </table>
     </>
+  );
+}
+
+function mmss(ms: number) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+
+function Napredak({ nap, sad }: { nap: { gotovo: number; ukupno: number; start: number; trenutno: number[]; opsti: boolean }; sad: number }) {
+  const proteklo = Math.max(0, sad - nap.start);
+  const pct = nap.ukupno ? Math.round((nap.gotovo / nap.ukupno) * 100) : 0;
+  // Procjena: prosjek po završenom koraku × preostali koraci / 2 (dvije oblasti se pišu istovremeno)
+  const preostalo = nap.gotovo > 1 ? ((proteklo / nap.gotovo) * (nap.ukupno - nap.gotovo)) / 2 : null;
+  const sta = nap.opsti
+    ? "Piše se opšti zaključak 11.5"
+    : nap.trenutno.length
+      ? "Piše se " + (nap.trenutno.length > 1 ? "oblasti " : "oblast ") + [...nap.trenutno].sort((a, b) => a - b).join(" i ")
+      : nap.gotovo === 0
+        ? "Priprema zaključka"
+        : "Sljedeći korak";
+  return (
+    <div className="nap" role="status" aria-live="polite">
+      <div className="nap-red">
+        <b>
+          <span className="nap-tacka" />
+          {sta}…
+        </b>
+        <span>
+          ⏱ {mmss(proteklo)}
+          {preostalo !== null && <> · još oko {mmss(preostalo)}</>}
+        </span>
+      </div>
+      <div className="nap-traka">
+        <i style={{ width: Math.max(pct, 3) + "%" }} />
+      </div>
+      <div className="nap-red mali">
+        <span>
+          Završeno {nap.gotovo} od {nap.ukupno} koraka ({pct} %)
+        </span>
+        <span>Ne zatvarajte stranicu dok generisanje traje.</span>
+      </div>
+    </div>
   );
 }

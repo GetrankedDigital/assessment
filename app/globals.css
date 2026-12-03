@@ -127,6 +127,16 @@ table.t tr.prop td:first-child{color:var(--red)}
 .chip.run{background:#fff4e5;color:var(--warn);border-color:#f1c27d}
 .chip.ok{background:#e8f5ec;color:var(--ok);border-color:#b7dfc4}
 .chip.err{background:#fdecec;color:var(--bad);border-color:#e5a3a3}
+.nap{margin-top:12px;padding:12px 14px;border:1px solid #f1c27d;background:#fffaf2;border-radius:8px}
+.nap-red{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--ink)}
+.nap-red.mali{font-size:12px;color:var(--grey);margin-top:6px}
+.nap-red b{display:flex;align-items:center;gap:8px}
+.nap-tacka{width:9px;height:9px;border-radius:50%;background:var(--warn);animation:nap-puls 1.2s ease-in-out infinite}
+@keyframes nap-puls{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.7)}}
+.nap-traka{height:10px;margin-top:8px;border-radius:6px;background:#eef1f5;overflow:hidden}
+.nap-traka i{display:block;height:100%;border-radius:6px;background:repeating-linear-gradient(45deg,var(--teal) 0 10px,#2f7391 10px 20px);background-size:28px 28px;animation:nap-pruge 1s linear infinite;transition:width .6s ease}
+@keyframes nap-pruge{from{background-position:0 0}to{background-position:28px 0}}
+@media (prefers-reduced-motion:reduce){.nap-tacka,.nap-traka i{animation:none}}
 .hint{font-size:13px;color:var(--grey);margin:8px 0 0}
 /* izvještaj (A4) */
 .repw{background:#d9dee5;padding:18px 0;border-radius:0 0 8px 8px;overflow-x:auto}
