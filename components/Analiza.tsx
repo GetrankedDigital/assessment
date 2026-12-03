@@ -35,10 +35,10 @@ export default function Analiza({ S, set, idi }: { S: Stanje; set: Izmjena; idi:
   return (
     <section className="sec">
       <div className="sh">
-        <h2>12. PREGLED ANALIZE – AUTOMATSKI OBRAČUN</h2>
+        <h2>11. PREGLED ANALIZE – AUTOMATSKI OBRAČUN</h2>
         <span>{[S.opsti.o1, S.opsti.o2].filter(Boolean).join(" · ")}</span>
       </div>
-      <p className="small">Računa se samo iz odgovora. Indeks je polazna tačka, a ne konačna ocjena; konačne ocjene po cjelinama, opis stanja i mjere izrađuje „11. Zaključak“.</p>
+      <p className="small">Računa se samo iz odgovora. Indeks je polazna tačka, a ne konačna ocjena; konačne ocjene po cjelinama, opis stanja i mjere izrađuje „Zaključak“.</p>
       <div className="h3">12.1 Odgovori, indeks usklađenosti i preporučena ocjena po oblastima</div>
       <div className="tw">
         <table className="t">

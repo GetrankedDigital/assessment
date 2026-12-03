@@ -162,7 +162,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
   return (
     <section className="sec">
       <div className="sh">
-        <h2>11. ZAKLJUČAK STANJA BEZBJEDNOSTI – OBJEDINJENA ANALIZA</h2>
+        <h2>ZAKLJUČAK STANJA BEZBJEDNOSTI – OBJEDINJENA ANALIZA</h2>
         <span>AI · kriterijumi K-1 do K-10</span>
       </div>
       <div className="gen">
@@ -195,7 +195,7 @@ export default function ZakljucakView({ id, S, zak, setZak, sacuvajOdmah }: Prop
               </span>
             );
           })}
-          {opstiSt && <span className={"chip " + (opstiSt === "gotovo" ? "ok" : opstiSt === "radi" ? "run" : /greška/.test(opstiSt) ? "err" : "")}>11.5: {opstiSt}</span>}
+          {opstiSt && <span className={"chip " + (opstiSt === "gotovo" ? "ok" : opstiSt === "radi" ? "run" : /greška/.test(opstiSt) ? "err" : "")}>Opšti zaključak: {opstiSt}</span>}
         </div>
         {radi && nap && <Napredak nap={nap} sad={sad} />}
         {poruka && <p className="hint">{poruka}</p>}
@@ -323,7 +323,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
     <div className={"rep" + (edit ? " edit" : "")}>
       {zag}
       {zastario && <div className="warn">Odgovori u upitniku su mijenjani nakon generisanja ({fmtDatum(zak.generatedAt || "")}). Generišite zaključak ponovo ili pojedinačne oblasti.</div>}
-      <div className="tb">11. ZAKLJUČAK STANJA BEZBJEDNOSTI – OBJEDINJENA ANALIZA</div>
+      <div className="tb">ZAKLJUČAK STANJA BEZBJEDNOSTI – OBJEDINJENA ANALIZA</div>
       <table className="info">
         <tbody>
           {[
@@ -342,7 +342,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         </tbody>
       </table>
 
-      <h3>11.1 Način izrade analize</h3>
+      <h3>1. Način izrade analize</h3>
       <Ed edit={edit} as="p" v={zak.m111 || m111Auto} onSave={(v) => izmijeni(["m111"], v, (z) => (z.m111 = v))} />
       <h4>Kriterijumi za izvođenje zaključka (izvedeni iz Zaključka V12 – Poslovnica Tivat)</h4>
       <table>
@@ -360,7 +360,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         </tbody>
       </table>
 
-      <h3>11.2 Zbirni pregled veličine opasnosti po oblastima</h3>
+      <h3>2. Zbirni pregled veličine opasnosti po oblastima</h3>
       <table className="sum keep">
         <tbody>
           <tr>
@@ -400,7 +400,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         })}
       </div>
 
-      <h3>11.3 Identifikacija rizika i veličina opasnosti po cjelinama</h3>
+      <h3>3. Identifikacija rizika i veličina opasnosti po cjelinama</h3>
       {Array.from({ length: 10 }, (_, k) => {
         const n = k + 1;
         const a = zak.oblasti[n];
@@ -501,7 +501,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         );
       })}
 
-      <h3>11.4 Mjere za postupanje sa rizicima</h3>
+      <h3>4. Mjere za postupanje sa rizicima</h3>
       <p className="note">Prioritet P1 – sprovesti u roku od 30 dana; P2 – u roku od 90 dana; P3 – do 12 mjeseci ili do sljedeće redovne procjene. Prioritet je određen po kriterijumu K-9. Nosioci su prijedlog i potvrđuje ih organizacija.</p>
       {Array.from({ length: 10 }, (_, k) => {
         const n = k + 1;
@@ -551,7 +551,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         );
       })}
 
-      <h3>11.5 Opšti zaključak stanja bezbjednosti</h3>
+      <h3>5. Opšti zaključak stanja bezbjednosti</h3>
       <div className="tot keep" style={{ background: tot ? SCOL[tot] : "#94a3b8" }}>
         UKUPNA OCJENA: {tot ? `${tot} – ${WORD[tot].toUpperCase()} OPASNOST` : "nije moguće – nisu ocijenjene sve oblasti"}
         <span>{hi.join("; ")}</span>
@@ -560,7 +560,7 @@ export function Izvjestaj({ S, zak, edit, izmijeni, regen }: IzProps) {
         <Ed edit={edit} as="p" v={zak.opsti.tekst} onSave={(v) => izmijeni(["opsti", "tekst"], v, (z) => (z.opsti = { ...(z.opsti || {}), tekst: v }))} />
       ) : (
         <p className="ph">
-          Opšti zaključak nije generisan. <span className="rb"><button onClick={() => regen("opsti")}>Generiši 11.5</button></span>
+          Opšti zaključak nije generisan. <span className="rb"><button onClick={() => regen("opsti")}>Generiši opšti zaključak</button></span>
         </p>
       )}
       <p className="note">
@@ -665,7 +665,7 @@ function Napredak({ nap, sad }: { nap: { gotovo: number; ukupno: number; start: 
   // Procjena: prosjek po završenom koraku × preostali koraci / 2 (dvije oblasti se pišu istovremeno)
   const preostalo = nap.gotovo > 1 ? ((proteklo / nap.gotovo) * (nap.ukupno - nap.gotovo)) / 2 : null;
   const sta = nap.opsti
-    ? "Piše se opšti zaključak 11.5"
+    ? "Piše se opšti zaključak"
     : nap.trenutno.length
       ? "Piše se " + (nap.trenutno.length > 1 ? "oblasti " : "oblast ") + [...nap.trenutno].sort((a, b) => a - b).join(" i ")
       : nap.gotovo === 0

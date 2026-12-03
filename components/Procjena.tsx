@@ -131,8 +131,8 @@ export default function Procjena({ id, pocetno, updatedAt, zakPocetni, mojId, im
   const stavke: [string, string, string][] = [
     ["gen", "Opšti podaci i uputstvo", ""],
     ...DATA.map((ch, i) => ["c" + ch.no, ch.no + ". " + cap(ch.title), napredak[i][0] + "/" + napredak[i][1]] as [string, string, string]),
-    ["an", "12. Pregled analize", pct + " %"],
-    ["zak", "11. Zaključak (AI)", statusZak(zak) || "–"],
+    ["an", "11. Pregled analize", pct + " %"],
+    ["zak", "Zaključak (AI)", statusZak(zak) || "–"],
   ];
 
   let sadrzaj: React.ReactNode;
@@ -148,7 +148,7 @@ export default function Procjena({ id, pocetno, updatedAt, zakPocetni, mojId, im
   const imaZak = !!zak && Object.values(zak.oblasti || {}).some((a) => a.status === "ok");
   async function sacuvajPdf() {
     if (!imaZak) {
-      setStatus("PDF se pravi od zaključka – prvo generišite zaključak (11. Zaključak).");
+      setStatus("PDF se pravi od zaključka – prvo generišite zaključak (Zaključak).");
       return;
     }
     setPdfRadi(true);

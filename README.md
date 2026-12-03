@@ -1,6 +1,6 @@
 # Procjena rizika – banke
 
-Web aplikacija za reviziju procjene rizika poslovnica banaka: upitnik v11 (416 pitanja + 8 DORA prijedloga), automatski obračun (poglavlje 12) i zaključak stanja bezbjednosti (poglavlje 11) koji piše AI model (OpenAI / ChatGPT) po kriterijumima K-1 do K-10, izvedenim iz Zaključka V12 – Poslovnica Tivat.
+Web aplikacija za reviziju procjene rizika poslovnica banaka: upitnik v11 (416 pitanja + 8 DORA prijedloga), automatski obračun (11. Pregled analize) i zaključak stanja bezbjednosti koji piše AI model (OpenAI / ChatGPT) po kriterijumima K-1 do K-10, izvedenim iz Zaključka V12 – Poslovnica Tivat.
 
 - **Next.js 16** (App Router) na **Vercelu** (besplatni Hobby plan)
 - **Supabase** (besplatni plan, EU region): Postgres baza, prijava email + lozinka, pravila pristupa (RLS)
@@ -12,8 +12,8 @@ Web aplikacija za reviziju procjene rizika poslovnica banaka: upitnik v11 (416 p
 |---|---|
 | Procjene | Lista procjena tima, pretraga, nova procjena, uvoz `.json` iz offline forme v11, brisanje (autor ili admin) |
 | Upitnik | Svih 10 oblasti kao u v11; svaka izmjena se automatski čuva; zaštita od istovremenog prepisivanja (dva procjenitelja na istoj procjeni) |
-| 12. Pregled analize | Indeksi po oblastima, pravila P1–P5, K1–K4, U1–U7, nalazi za mjere |
-| 11. Zaključak | AI model piše opis svake od 53 cjeline, korekcije ocjena (K-4, najviše ±1 nivo – provjerava server), ocjenu oblasti, mjere sa prioritetima (K-9) i opšti zaključak 11.5. Ocjene oblasti (K-5), oblast 2 (P1–P5) i ukupnu ocjenu (K-8) računa aplikacija. Procjenitelj uređuje tekst, ocjene i mjere, pa štampa u PDF |
+| 11. Pregled analize | Indeksi po oblastima, pravila P1–P5, K1–K4, U1–U7, nalazi za mjere |
+| Zaključak | AI model piše opis svake od 53 cjeline, korekcije ocjena (K-4, najviše ±1 nivo – provjerava server), ocjenu oblasti, mjere sa prioritetima (K-9) i opšti zaključak. Ocjene oblasti (K-5), oblast 2 (P1–P5) i ukupnu ocjenu (K-8) računa aplikacija. Procjenitelj uređuje tekst, ocjene i mjere, pa štampa u PDF |
 | Verzije | Svako generisanje (i dugme „Sačuvaj verziju“) čuva kopiju zaključka sa ocjenama u `zakljucak_verzije` – osnova za kasnije poređenje sa prethodnim procjenama |
 | Korisnici | Admin poziva procjenitelje emailom ili im kreira nalog sa privremenom lozinkom; uloge admin / procjenitelj |
 

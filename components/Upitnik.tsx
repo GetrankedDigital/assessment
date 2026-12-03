@@ -28,7 +28,7 @@ export function OpstiPodaci({ S, set }: { S: Stanje; set: Izmjena }) {
           <b>Čuvanje.</b> Svaka izmjena se automatski čuva u bazi; procjenu može nastaviti bilo koji član tima, i sa drugog računara.
         </p>
         <p>
-          <b>Obračun i zaključak.</b> „12. Pregled analize“ računa se pri svakoj izmjeni. Kad je upitnik popunjen, u „11. Zaključak“ AI model izrađuje gotov zaključak po kriterijumima K-1 do K-10, u formatu Zaključka V12; procjenitelj ga pregleda, uređuje i štampa u PDF.
+          <b>Obračun i zaključak.</b> „11. Pregled analize“ računa se pri svakoj izmjeni. Kad je upitnik popunjen, u „Zaključak“ AI model izrađuje gotov zaključak po kriterijumima K-1 do K-10, u formatu Zaključka V12; procjenitelj ga pregleda, uređuje i štampa u PDF.
         </p>
         <p>
           <b>Indeks</b> = (Da + 0,5 × Djelimično) / (Da + Djelimično + Ne) × 100; N/P ne ulazi u indeks. Kod pitanja 1.61–1.71, 5.19, 5.23, 5.24, 8.17 i 10.13 povoljan je odgovor „Ne“ i računa se obrnuto.
@@ -84,7 +84,7 @@ export function PoglavljeView({ ch, S, set, dalje }: { ch: Poglavlje; S: Stanje;
           ))}
         </div>
       ))}
-      {ch.no === 2 && <p className="small">Ocjena oblasti 2 daje se po pravilima P1–P5 – vidjeti „12. Pregled analize“ (pet oznaka procjenitelja upisuje se tamo).</p>}
+      {ch.no === 2 && <p className="small">Ocjena oblasti 2 daje se po pravilima P1–P5 – vidjeti „11. Pregled analize“ (pet oznaka procjenitelja upisuje se tamo).</p>}
       <div className="next">
         <button className="btn pri" onClick={dalje}>
           {ch.no < 10 ? "Sljedeća oblast →" : "Pregled analize →"}
